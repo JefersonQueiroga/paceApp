@@ -63,3 +63,43 @@ export const Spacing = {
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
+
+/**
+ * Tokens do design system do Pace (docs/prototipo/.../DESIGN.md).
+ * Fonte canônica de cores, tipografia e raios — nunca use valores soltos nas telas.
+ */
+export const Palette = {
+  primary: '#FF5A1F',
+  primaryDark: '#AE3200',
+  onPrimary: '#FFFFFF',
+  primaryContainer: '#FFDBD0',
+  background: '#FBF9F9',
+  surface: '#FFFFFF',
+  surfaceVariant: '#F7F7F5',
+  title: '#1A1A1A',
+  textSecondary: '#777777',
+  outline: '#EEEEEE',
+  error: '#BA1A1A',
+  nivel: {
+    iniciante: '#16A34A',
+    intermediario: '#FF5A1F',
+    avancado: '#B91C1C',
+  },
+} as const;
+
+export const Radius = {
+  sm: 4,
+  md: 12,
+  lg: 16,
+  xl: 24,
+  pill: 999,
+} as const;
+
+/** Quicksand para títulos, Be Vietnam Pro para corpo/dados — carregadas no _layout raiz. */
+export const FontFamily = {
+  heading: 'Quicksand_700Bold',
+  headingSemi: 'Quicksand_600SemiBold',
+  body: 'BeVietnamPro_400Regular',
+  bodyMedium: 'BeVietnamPro_500Medium',
+  label: 'BeVietnamPro_600SemiBold',
+} as const;
