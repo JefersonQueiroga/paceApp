@@ -1,10 +1,10 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
+import { Button } from 'heroui-native';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button } from '@/components/ui/button';
 import { FontFamily, Palette, Spacing } from '@/constants/theme';
 
 /** Gradiente que evoca o pôr do sol da foto do protótipo (substituir por imagem real depois). */
@@ -25,13 +25,17 @@ export default function WelcomeScreen() {
       </View>
 
       <View style={[styles.actions, { paddingBottom: insets.bottom + Spacing.five }]}>
-        <Button label="Criar conta" onPress={() => router.push('/cadastro')} />
+        <Button variant="primary" size="lg" onPress={() => router.push('/cadastro')}>
+          Criar conta
+        </Button>
         <Button
-          label="Entrar"
-          variant="outline-light"
+          variant="outline"
+          size="lg"
           // TODO: apontar para a tela de login quando ela existir
           onPress={() => router.push('/cadastro')}
-        />
+        >
+          Entrar
+        </Button>
       </View>
     </LinearGradient>
   );

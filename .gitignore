@@ -44,3 +44,8 @@ example
 
 # documentacao local (prototipos, referencias)
 /docs
+
+# preferencias pessoais do Claude Code
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/agents/

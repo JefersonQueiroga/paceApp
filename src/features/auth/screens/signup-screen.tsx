@@ -1,4 +1,6 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { Button, Input, Label, TagGroup, TextField } from 'heroui-native';
 import { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -11,22 +13,54 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Button } from '@/components/ui/button';
-import { ChipGroup, type ChipOption } from '@/components/ui/chip-group';
-import { TextField } from '@/components/ui/text-field';
 import { FontFamily, Palette, Spacing } from '@/constants/theme';
 
 type NivelCorrida = 'iniciante' | 'intermediario' | 'avancado';
 
-const NIVEIS: readonly ChipOption<NivelCorrida>[] = [
+const NIVEIS: readonly { value: NivelCorrida; label: string }[] = [
   { value: 'iniciante', label: 'Iniciante' },
   { value: 'intermediario', label: 'Intermediário' },
   { value: 'avancado', label: 'Avançado' },
 ];
 
+type IconName = keyof typeof Ionicons.glyphMap;
+
+function IconTextField(props: {
+  label: string;
+  icon: IconName;
+  placeholder: string;
+  keyboardType?: 'default' | 'email-address';
+  autoCapitalize?: 'none' | 'sentences';
+  autoComplete?: 'email';
+  secureTextEntry?: boolean;
+}) {
+  return (
+    <TextField>
+      <Label>{props.label}</Label>
+      <View style={styles.inputRow}>
+        <Ionicons
+          name={props.icon}
+          size={20}
+          color={Palette.textSecondary}
+          style={styles.inputIcon}
+          pointerEvents="none"
+        />
+        <Input
+          placeholder={props.placeholder}
+          keyboardType={props.keyboardType}
+          autoCapitalize={props.autoCapitalize}
+          autoComplete={props.autoComplete}
+          secureTextEntry={props.secureTextEntry}
+          style={styles.inputWithIconPad}
+        />
+      </View>
+    </TextField>
+  );
+}
+
 export default function SignupScreen() {
   const router = useRouter();
-  const [nivel, setNivel] = useState<NivelCorrida>('iniciante');
+  const [nivel, setNivel] = useState<Set<NivelCorrida>>(new Set(['iniciante']));
 
   // back() é no-op quando a tela é aberta por deep link (sem pilha de navegação)
   const goToEntrar = () => {
@@ -42,18 +76,24 @@ export default function SignupScreen() {
       <View style={styles.topBar} />
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
         <ScrollView
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}>
+          showsVerticalScrollIndicator={false}
+        >
           <Text style={styles.wordmark}>PACE</Text>
           <Text style={styles.headline}>Criar conta</Text>
           <Text style={styles.lede}>Comece sua jornada e conecte-se com a cultura da corrida.</Text>
 
           <View style={styles.form}>
-            <TextField label="Nome completo" icon="person-outline" placeholder="Como quer ser chamado?" />
-            <TextField
+            <IconTextField
+              label="Nome completo"
+              icon="person-outline"
+              placeholder="Como quer ser chamado?"
+            />
+            <IconTextField
               label="E-mail"
               icon="mail-outline"
               placeholder="seu@email.com"
@@ -61,26 +101,43 @@ export default function SignupScreen() {
               autoCapitalize="none"
               autoComplete="email"
             />
-            <TextField
+            <IconTextField
               label="Senha"
               icon="lock-closed-outline"
               placeholder="Mínimo de 8 caracteres"
               secureTextEntry
             />
-            <TextField label="Cidade" icon="location-outline" placeholder="Onde você corre?" />
+            <IconTextField label="Cidade" icon="location-outline" placeholder="Onde você corre?" />
 
             <View style={styles.nivelSection}>
-              <Text style={styles.nivelLabel}>Nível de corrida</Text>
-              <ChipGroup options={NIVEIS} value={nivel} onChange={setNivel} />
+              <Label>Nível de corrida</Label>
+              <TagGroup
+                selectionMode="single"
+                selectedKeys={nivel}
+                onSelectionChange={(keys) => {
+                  const [first] = Array.from(keys) as NivelCorrida[];
+                  if (first) setNivel(new Set([first]));
+                }}
+              >
+                <TagGroup.List>
+                  {NIVEIS.map((opt) => (
+                    <TagGroup.Item key={opt.value} id={opt.value}>
+                      {opt.label}
+                    </TagGroup.Item>
+                  ))}
+                </TagGroup.List>
+              </TagGroup>
             </View>
           </View>
 
           <Button
-            label="Criar conta"
-            icon="arrow-forward"
+            variant="primary"
+            size="lg"
             // TODO: enviar cadastro quando o serviço (mock) de auth existir
             onPress={() => {}}
-          />
+          >
+            Criar conta
+          </Button>
 
           <View style={styles.footer}>
             <Text style={styles.footerText}>Já tem uma conta? </Text>
@@ -132,14 +189,21 @@ const styles = StyleSheet.create({
     marginTop: Spacing.three,
     marginBottom: Spacing.five,
   },
+  inputRow: {
+    position: 'relative',
+    width: '100%',
+    justifyContent: 'center',
+  },
+  inputIcon: {
+    position: 'absolute',
+    left: 14,
+    zIndex: 1,
+  },
+  inputWithIconPad: {
+    paddingLeft: 40,
+  },
   nivelSection: {
     gap: Spacing.two,
-  },
-  nivelLabel: {
-    fontFamily: FontFamily.label,
-    fontSize: 14,
-    color: Palette.title,
-    paddingLeft: Spacing.two,
   },
   footer: {
     flexDirection: 'row',
